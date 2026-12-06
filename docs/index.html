@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabular Selective Attention — Project Page</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            indigoPoster: {
+              DEFAULT: '#1C2790',
+              dark: '#141C6B',
+              light: '#2A39B5',
+            },
+            amberPoster: {
+              DEFAULT: '#D97706',
+              bright: '#E07A16',
+              light: '#F59E0B',
+              soft: '#FEF3C7',
+            },
+            lavenderPoster: {
+              DEFAULT: '#E4E8F5',
+              soft: '#ECEFF9',
+              border: '#C7D0EB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #1E293B;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Booktabs Academic Table Styling */
+    .booktabs-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1.75px solid #1E293B;
+      border-bottom: 1.75px solid #1E293B;
+      font-variant-numeric: tabular-nums;
+    }
+    .booktabs-table thead tr {
+      border-bottom: 1.1px solid #475569;
+    }
+    .booktabs-table th {
+      padding: 0.65rem 0.85rem;
+      font-weight: 700;
+      color: #0F172A;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .booktabs-table td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid #E2E8F0;
+      color: #1E293B;
+      white-space: nowrap;
+    }
+    .booktabs-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .booktabs-table tbody tr.row-highlight {
+      background-color: #E4E8F5;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    /* Custom Range Sliders */
+    input[type="range"].poster-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #CBD5E1;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].poster-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #1C2790;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"].poster-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #1C2790;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-lavenderPoster selection:text-indigoPoster">
+
+  <!-- Sticky Single-Column Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
+    <div class="max-w-3xl mx-auto px-5 sm:px-6 py-3 flex items-center justify-between text-xs sm:text-sm">
+      <a href="#top" class="font-bold text-indigoPoster tracking-tight flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-sm bg-amberPoster"></span>
+        <span>Tabular Selective Attention</span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-5 text-slate-600 font-medium">
+        <a href="#motivation" class="hover:text-indigoPoster transition-colors">Motivation</a>
+        <a href="#method" class="hover:text-indigoPoster transition-colors">Method</a>
+        <a href="#pruning" class="hover:text-indigoPoster transition-colors">Pruning</a>
+        <a href="#results" class="hover:text-indigoPoster transition-colors">Results</a>
+        <a href="#analysis" class="hover:text-indigoPoster transition-colors">Analysis</a>
+        <a href="#bibtex" class="hover:text-indigoPoster transition-colors">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Single-Column Academic Narrative -->
+  <main id="top" class="max-w-3xl mx-auto px-5 sm:px-6 pt-12 pb-24 space-y-14">
+
+    <!-- Paper Header -->
+    <section class="space-y-5">
+      <div class="text-sm sm:text-base font-bold tracking-tight text-amberPoster">
+        ELLIS UnConference 2026
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-indigoPoster leading-[1.12]">
+        Tabular Selective Attention
+      </h1>
+
+      <p class="text-lg sm:text-xl text-slate-700 font-medium leading-snug">
+        Implicit, learned context curation for long-context tabular foundation models
+      </p>
+
+      <!-- Authors & Affiliations -->
+      <div class="pt-1 space-y-2 text-sm sm:text-[15px] text-slate-800">
+        <div class="leading-relaxed">
+          <span class="font-medium">Rohith Saai Pemmasani Prabakaran</span><sup class="text-indigoPoster font-semibold ml-0.5">1*</sup>,
+          <span class="font-medium">Daniel De Dios Allegue</span><sup class="text-indigoPoster font-semibold ml-0.5">2*</sup>,
+          <span class="font-medium">Nour Shaheen</span><sup class="text-indigoPoster font-semibold ml-0.5">3</sup>,
+          <span class="font-medium">David Holzm&uuml;ller</span><sup class="text-indigoPoster font-semibold ml-0.5">4,5</sup>,
+          <span class="font-medium">Madelon Hulsebos</span><sup class="text-indigoPoster font-semibold ml-0.5">1</sup>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+          <span><sup class="text-indigoPoster font-semibold">1</sup> CWI</span>
+          <span><sup class="text-indigoPoster font-semibold">2</sup> University of Cambridge</span>
+          <span><sup class="text-indigoPoster font-semibold">3</sup> MILA</span>
+          <span><sup class="text-indigoPoster font-semibold">4</sup> INRIA</span>
+          <span><sup class="text-indigoPoster font-semibold">5</sup> NVIDIA</span>
+          <span class="text-slate-500"><sup class="text-indigoPoster font-semibold">*</sup> Equal contribution</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="pt-2 flex flex-wrap items-center gap-3">
+        <a
+          href="https://arxiv.org/abs/2612.02222"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigoPoster hover:bg-indigoPoster-dark text-white text-sm font-semibold transition-colors shadow-xs"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          Paper (arXiv:2612.02222)
+        </a>
+        <a
+          href="https://github.com/daniallegue/TSA"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-lavenderPoster-soft text-indigoPoster border border-slate-300 hover:border-indigoPoster text-sm font-semibold transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+          </svg>
+          Code (GitHub)
+        </a>
+        <a
+          href="#bibtex"
+          class="inline-flex items-center px-3.5 py-2 rounded-lg bg-lavenderPoster-soft hover:bg-lavenderPoster text-indigoPoster text-sm font-semibold transition-colors"
+        >
+          BibTeX
+        </a>
+      </div>
+    </section>
+
+    <!-- Soft Lavender-Periwinkle Highlight Banner with 3 KPI Cards -->
+    <section class="rounded-2xl bg-lavenderPoster border border-lavenderPoster-border p-6 sm:p-8 space-y-6">
+      <div class="space-y-2">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-indigoPoster leading-snug tracking-tight">
+          Suppress the uninformative tail without losing coverage of the informative rows.
+        </h2>
+        <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+          Tabular foundation models (TFMs) predict each test row by attending over a context of labeled training rows. Across TabICLv2 and TabDPT, Tabular Selective Attention (TSA) learns non-negative, key-dependent suppression scores in a single forward pass—outperforming QASSMax, SSMax, and nearest-neighbour retrieval on TabArena.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-white/90 shadow-2xs">
+          <div class="text-3xl font-extrabold text-indigoPoster tabular-nums tracking-tight">
+            66.1%
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-snug mt-2">
+            win rate vs. vanilla attention (TabICLv2)
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-white/90 shadow-2xs">
+          <div class="text-3xl font-extrabold text-indigoPoster tabular-nums tracking-tight">
+            14.6%
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-snug mt-2">
+            improvability, best of all attention variants
+          </p>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-white/90 shadow-2xs">
+          <div class="text-3xl font-extrabold text-indigoPoster tabular-nums tracking-tight">
+            1.5&times;
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-snug mt-2">
+            faster inference on large tables by row pruning
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Why curate context? -->
+    <section id="motivation" class="space-y-4">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">1</span>
+        <span>Why curate context?</span>
+      </h2>
+      <p class="text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        Tabular foundation models predict each test row by attending over labeled training rows. As the context length $n$ grows, the softmax denominator accumulates over more samples and flattens (<em>attention fading</em>), shifting probability mass away from the <strong class="font-semibold text-slate-900">informative rows $R$</strong> onto the <strong class="font-semibold text-slate-900">uninformative tail $T$</strong>. Existing context curation approaches face structural limitations:
+      </p>
+      <ul class="space-y-3 text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        <li class="flex items-start gap-3">
+          <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-amberPoster shrink-0"></span>
+          <span><strong class="font-semibold text-slate-900">Temperature scaling (SSMax, QASSMax):</strong> Multiplies every logit by a single scalar $1/\tau$, sharpening all rows uniformly and stripping mass from weakly informative rows alongside the tail.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-amberPoster shrink-0"></span>
+          <span><strong class="font-semibold text-slate-900">Nearest-neighbour retrieval:</strong> Requires a per-dataset index and separate forward passes per test row ($\ge 100\times$ slower), relies on input similarity as a proxy for informativeness, and forces a single shared neighbour set across all attention heads.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 2: Temperature cannot win (Full-Width Proposition 1) -->
+    <section class="space-y-5">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">2</span>
+        <span>Temperature cannot win</span>
+      </h2>
+      <p class="text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        For each attention head and test row, suppose the informative set $R$ of $m$ rows has logit spread $\delta$ below the top row, while the uninformative tail $T$ of $n - m$ rows sits at depth $\Delta > \delta > 0$. This defines the share gap $\gamma = \delta / \Delta \in (0, 1)$, and we measure how well the head distributes mass across the entire informative set via coverage $\rho_R = \min_{j \in R} a_j / \max_{j \in R} a_j$.
+      </p>
+
+      <!-- Full-Width Proposition 1 Callout Box -->
+      <div class="w-full rounded-2xl bg-lavenderPoster-soft border border-lavenderPoster-border p-5 sm:p-6 space-y-3">
+        <div class="text-sm sm:text-base font-bold text-indigoPoster">
+          Proposition 1 (Temperature trades coverage for suppression)
+        </div>
+        <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed">
+          For any positive scaling $1/\tau > 0$ that may depend on the query, the head, and context length $n$, but not on the keys:
+        </p>
+        <div class="bg-white rounded-xl border border-lavenderPoster-border py-3 px-4 text-center text-slate-900 overflow-x-auto">
+          $$\rho_R \;\le\; \left(\frac{m}{n-m} \cdot \frac{M_T}{M_R}\right)^{\gamma}$$
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Driving tail mass $M_T / M_R \to 0$ forces coverage $\rho_R \to 0$ at a rate set by $\gamma$: temperature stretches $\delta$ and $\Delta$ by the exact same factor, so $\gamma$ never moves.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Tabular Selective Attention + Full-Width Proposition 2 + Interactive Figure 1 -->
+    <section id="method" class="space-y-5">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">3</span>
+        <span>Tabular Selective Attention</span>
+      </h2>
+      <p class="text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        Rather than rescaling all logits with a single scalar, TSA learns a <strong class="font-semibold text-slate-900">non-negative, key-dependent penalty</strong> $F^{(h)}_{ij} \ge 0$ for every test/training-row pair $(i, j)$ in each head $h$, subtracting it directly from the pre-softmax attention logits:
+      </p>
+
+      <!-- Full-Width Equation Block -->
+      <div class="w-full rounded-2xl bg-lavenderPoster-soft border border-lavenderPoster-border px-5 py-4 text-center text-slate-900 overflow-x-auto space-y-2">
+        <div>$$F^{(h)} = \mathrm{ReLU}\!\left(\frac{Q_{\text{test}} W^{(h)} K_{\text{train}}^{\top}}{\sqrt{d_k}}\right) \in \mathbb{R}^{n_{\text{test}} \times n_{\text{train}}}$$</div>
+        <div>$$\mathrm{TSA}_h(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}} - F^{(h)}\right) V$$</div>
+      </div>
+
+      <ul class="space-y-2.5 text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        <li class="flex items-start gap-3">
+          <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-amberPoster shrink-0"></span>
+          <span>Only <strong class="font-semibold text-slate-900">lowers</strong> test&rarr;train logits via $\mathrm{ReLU}$; train&rarr;train self-attention remains completely untouched.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-amberPoster shrink-0"></span>
+          <span>Runs in a single forward pass over the full context with $d_k \times d_k$ learned parameters per head ($\approx 0.39\text{M}$ parameters total in TabICLv2).</span>
+        </li>
+      </ul>
+
+      <!-- Full-Width Proposition 2 Callout Box -->
+      <div class="w-full rounded-2xl bg-lavenderPoster-soft border border-lavenderPoster-border p-5 sm:p-6 space-y-3">
+        <div class="text-sm sm:text-base font-bold text-indigoPoster">
+          Proposition 2 (Tail suppression does not cost coverage)
+        </div>
+        <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed">
+          If $F_{ij} = 0$ on the informative set $R$ and $F_{ij} \ge \sigma$ on the tail $T$, TSA decouples coverage from suppression:
+        </p>
+        <div class="bg-white rounded-xl border border-lavenderPoster-border py-3 px-4 text-center text-slate-900 overflow-x-auto">
+          $$\rho_R = e^{-\delta} \quad \forall\,\sigma \ge 0, \qquad\qquad \frac{M_T}{M_R} \le \epsilon \;\text{ whenever }\; \sigma \ge \log\!\left(\frac{n-m}{m\,\epsilon}\right) - (\Delta - \delta)$$
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          Coverage $\rho_R$ stays completely invariant regardless of how strongly the tail is suppressed, and a logarithmic suppression depth $\Theta(\log n)$ suffices at practical context lengths.
+        </p>
+      </div>
+
+      <!-- Interactive Figure 1 Simulator -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-indigoPoster">
+            Interactive Mechanism Explorer (Figure 1)
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Adjust context length $n$, temperature sharpening $1/\tau$, and TSA tail suppression $\sigma$ to observe how attention mass shifts across an uninformative tail row ($\text{Tr}_1$) and informative rows ($\text{Tr}_2\text{–}\text{Tr}_4$).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-white rounded-xl border border-slate-200 p-4">
+          <!-- Left SVG Architecture Diagram -->
+          <div class="md:col-span-5">
+            <div class="text-xs font-bold text-slate-900 text-center mb-1.5">Suppression with TSA</div>
+            <svg viewBox="0 0 220 135" class="w-full h-auto" role="img" aria-label="Suppression with TSA diagram">
+              <defs>
+                <marker id="arrowOrange" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#F59E0B" />
+                </marker>
+              </defs>
+              <!-- Cross-attention arcs from Ts1 to Tr1..Tr4 -->
+              <path d="M188,42 Q105,6 26,40" fill="none" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrowOrange)" />
+              <path d="M188,42 Q125,14 68,40" fill="none" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrowOrange)" />
+              <path d="M188,42 Q145,22 108,40" fill="none" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrowOrange)" />
+              <path d="M188,42 Q168,28 148,40" fill="none" stroke="#F59E0B" stroke-width="1.6" marker-end="url(#arrowOrange)" />
+
+              <!-- Self-attention arcs -->
+              <path d="M32,48 Q47,38 62,48" fill="none" stroke="#1C2790" stroke-width="1.1" />
+              <path d="M72,48 Q87,38 102,48" fill="none" stroke="#1C2790" stroke-width="1.1" />
+              <path d="M112,48 Q127,38 142,48" fill="none" stroke="#1C2790" stroke-width="1.1" />
+              <path d="M26,76 Q85,102 144,76" fill="none" stroke="#1C2790" stroke-width="1.1" />
+              <path d="M66,76 Q105,94 144,76" fill="none" stroke="#1C2790" stroke-width="1.1" />
+
+              <!-- Train blocks -->
+              <rect x="16" y="42" width="18" height="34" rx="3" fill="#1C2790" />
+              <text x="25" y="92" font-size="9" font-weight="700" fill="#1C2790" text-anchor="middle">Tr₁</text>
+
+              <rect x="56" y="42" width="18" height="34" rx="3" fill="#1C2790" />
+              <text x="65" y="92" font-size="9" font-weight="700" fill="#1C2790" text-anchor="middle">Tr₂</text>
+
+              <rect x="96" y="42" width="18" height="34" rx="3" fill="#1C2790" />
+              <text x="105" y="92" font-size="9" font-weight="700" fill="#1C2790" text-anchor="middle">Tr₃</text>
+
+              <rect x="136" y="42" width="18" height="34" rx="3" fill="#1C2790" />
+              <text x="145" y="92" font-size="9" font-weight="700" fill="#1C2790" text-anchor="middle">Tr₄</text>
+
+              <!-- Test block -->
+              <rect x="182" y="42" width="18" height="34" rx="3" fill="#F59E0B" />
+              <text x="191" y="92" font-size="9" font-weight="700" fill="#D97706" text-anchor="middle">Ts₁</text>
+
+              <!-- Legend -->
+              <rect x="8" y="106" width="204" height="22" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.8" />
+              <rect x="14" y="112" width="10" height="10" rx="2" fill="#1C2790" />
+              <text x="28" y="120" font-size="7.5" font-weight="600" fill="#1E293B">Train</text>
+              <rect x="55" y="112" width="10" height="10" rx="2" fill="#F59E0B" />
+              <text x="69" y="120" font-size="7.5" font-weight="600" fill="#1E293B">Test</text>
+              <line x1="92" y1="117" x2="106" y2="117" stroke="#1C2790" stroke-width="1.4" />
+              <text x="109" y="120" font-size="7" font-weight="600" fill="#1E293B">Self-Attn</text>
+              <line x1="148" y1="117" x2="162" y2="117" stroke="#F59E0B" stroke-width="1.4" />
+              <text x="165" y="120" font-size="7" font-weight="600" fill="#1E293B">Cross-Attn</text>
+            </svg>
+          </div>
+
+          <!-- Right Bar Charts -->
+          <div class="md:col-span-7">
+            <div class="text-xs font-bold text-slate-900 text-center mb-2.5">
+              Effect of temperature scaling and TSA on attention mass
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div>
+                <div id="heroBarsVanilla" class="h-28 flex items-end justify-center gap-1.5 border-b border-slate-700 px-1"></div>
+                <div class="flex justify-around text-[10px] font-bold text-indigoPoster mt-1">
+                  <span>Tr₁</span><span>Tr₂</span><span>Tr₃</span><span>Tr₄</span>
+                </div>
+                <div class="text-[11px] font-bold text-slate-900 mt-0.5">Vanilla Attention</div>
+              </div>
+              <div>
+                <div id="heroBarsTemp" class="h-28 flex items-end justify-center gap-1.5 border-b border-slate-700 px-1"></div>
+                <div class="flex justify-around text-[10px] font-bold text-indigoPoster mt-1">
+                  <span>Tr₁</span><span>Tr₂</span><span>Tr₃</span><span>Tr₄</span>
+                </div>
+                <div class="text-[11px] font-bold text-slate-900 mt-0.5">Temp. Scaling</div>
+              </div>
+              <div>
+                <div id="heroBarsTsa" class="h-28 flex items-end justify-center gap-1.5 border-b border-slate-700 px-1"></div>
+                <div class="flex justify-around text-[10px] font-bold text-indigoPoster mt-1">
+                  <span>Tr₁</span><span>Tr₂</span><span>Tr₃</span><span>Tr₄</span>
+                </div>
+                <div class="text-[11px] font-bold text-indigoPoster mt-0.5">TSA (Ours)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="bg-lavenderPoster-soft rounded-xl px-4 py-3 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <div class="flex justify-between font-semibold text-slate-800 mb-1.5">
+              <label for="heroN">Context rows $n$</label>
+              <span id="heroNVal" class="font-mono text-indigoPoster">64</span>
+            </div>
+            <input id="heroN" type="range" min="8" max="256" step="4" value="64" class="w-full poster-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between font-semibold text-slate-800 mb-1.5">
+              <label for="heroTau">Temperature $1/\tau$</label>
+              <span id="heroTauVal" class="font-mono text-amberPoster">2.6&times;</span>
+            </div>
+            <input id="heroTau" type="range" min="1.0" max="5.0" step="0.2" value="2.6" class="w-full poster-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between font-semibold text-slate-800 mb-1.5">
+              <label for="heroSigma">TSA penalty $\sigma$</label>
+              <span id="heroSigmaVal" class="font-mono text-indigoPoster">3.8</span>
+            </div>
+            <input id="heroSigma" type="range" min="0.0" max="6.0" step="0.2" value="3.8" class="w-full poster-slider" />
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">Fig. 1</strong> TSA masks only the uninformative row $\text{Tr}_1$ (dashed), keeping $\text{Tr}_2\text{–}\text{Tr}_4$'s relative weights intact; temperature scaling distorts them.
+          <span class="font-mono text-xs text-indigoPoster block sm:inline sm:ml-1 mt-1 sm:mt-0">
+            [Coverage $\rho_R$: Vanilla <strong id="heroRhoV">0.33</strong> &rarr; Temp <strong id="heroRhoT" class="text-amberPoster">0.06</strong> &rarr; TSA <strong id="heroRhoS">0.33</strong>]
+          </span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4: Free byproduct: row pruning + Interactive Figure 6 -->
+    <section id="pruning" class="space-y-5">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">4</span>
+        <span>Free byproduct: row pruning</span>
+      </h2>
+      <p class="text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        Because TSA penalties are non-negative ($F_{ij}^{(h)} \ge 0$), ranking training rows by their mean suppression score across heads and test queries,
+        $s_j = \frac{1}{n_h n_{\text{test}}} \sum_{h,i} F_{ij}^{(h)}$,
+        lets us evict the most uninformative rows mid-forward pass. Combined with a warm-up skip (first 25% of blocks) and confidence gating ($s_j > \mu_s + z\sigma_s$), large tables degrade gracefully while inference speed-ups grow with table size and drop rate; small tables have few redundant rows.
+      </p>
+
+      <!-- Figure 6 Interactive Card -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-bold text-slate-900">Dataset Size Regime:</span>
+          <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-xs font-semibold">
+            <button type="button" onclick="setPruningSize('large')" id="btnSizeLarge" class="px-3 py-1.5 rounded-md bg-indigoPoster text-white transition-colors">Large (&ge;100k)</button>
+            <button type="button" onclick="setPruningSize('medium')" id="btnSizeMed" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-indigoPoster transition-colors">Medium (10k–100k)</button>
+            <button type="button" onclick="setPruningSize('small')" id="btnSizeSmall" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-indigoPoster transition-colors">Small (&le;10k)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs font-semibold text-slate-700 text-center mb-1.5">Speedup (&times;) vs. Rows dropped (%)</div>
+            <svg id="fig6SpeedSvg" viewBox="0 0 240 165" class="w-full h-auto bg-white rounded-lg border border-slate-200"></svg>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-700 text-center mb-1.5">ROC-AUC change (pp) vs. Rows dropped (%)</div>
+            <svg id="fig6AucSvg" viewBox="0 0 240 165" class="w-full h-auto bg-white rounded-lg border border-slate-200"></svg>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-700">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-[#1C2790] inline-block"></span>Default (gate + warm-up skip)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-[#D97706] inline-block"></span>No confidence gate</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-[#059669] inline-block"></span>No warm-up skip</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-[#7C3AED] inline-block"></span>Layer-pct (compounding)</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">Fig. 6</strong> Inference time speed-up (left) and ROC-AUC change (right) vs. percentage of rows dropped, across pruning schedules and table size regimes on TabArena.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Results on TabArena classification (Booktabs Tables) -->
+    <section id="results" class="space-y-6">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">5</span>
+        <span>Results on TabArena classification</span>
+      </h2>
+
+      <!-- Table 1: TabICLv2 -->
+      <div class="space-y-2.5">
+        <p class="text-sm sm:text-[15px] text-slate-800">
+          <strong class="font-semibold text-slate-900">TabICLv2 backbone</strong>, all variants pre-trained from scratch identically across 38 TabArena classification datasets:
+        </p>
+        <div class="overflow-x-auto">
+          <table class="booktabs-table text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th>Attention</th>
+                <th>Impr.&darr;</th>
+                <th>Rank&darr;</th>
+                <th>Elo&uarr;</th>
+                <th>Train s/1k&darr;</th>
+                <th>Pred. s/1k&darr;</th>
+                <th>vs. Vanilla&uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td>TSA (ours)</td>
+                <td>14.6%</td>
+                <td>21.2</td>
+                <td>1540</td>
+                <td>8.61</td>
+                <td>0.49</td>
+                <td>66.1%</td>
+              </tr>
+              <tr>
+                <td>QASSMax</td>
+                <td>17.6%</td>
+                <td>31.8</td>
+                <td>1405</td>
+                <td>9.29</td>
+                <td>0.37</td>
+                <td>31.9%</td>
+              </tr>
+              <tr>
+                <td>SSMax</td>
+                <td>17.5%</td>
+                <td>30.6</td>
+                <td>1419</td>
+                <td>7.46</td>
+                <td>0.37</td>
+                <td>37.9%</td>
+              </tr>
+              <tr>
+                <td>Vanilla</td>
+                <td>15.3%</td>
+                <td>23.7</td>
+                <td>1505</td>
+                <td>8.83</td>
+                <td>0.36</td>
+                <td>&mdash;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 2: TabDPT -->
+      <div class="space-y-2.5 pt-2">
+        <p class="text-sm sm:text-[15px] text-slate-800">
+          <strong class="font-semibold text-slate-900">TabDPT v1.1</strong> on the 10 TabArena datasets with $&gt;10\text{K}$ training rows (pre-trained on $\le 4{,}096$-row contexts):
+        </p>
+        <div class="overflow-x-auto">
+          <table class="booktabs-table text-xs sm:text-sm">
+            <thead>
+              <tr>
+                <th>Attention</th>
+                <th>Context</th>
+                <th>Impr.&darr;</th>
+                <th>Rank&darr;</th>
+                <th>Elo&uarr;</th>
+                <th>vs. Vanilla&uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td>TSA (ours)</td>
+                <td>full</td>
+                <td>3.55%</td>
+                <td>1.90</td>
+                <td>1271</td>
+                <td>80.0%</td>
+              </tr>
+              <tr>
+                <td>Vanilla</td>
+                <td>full</td>
+                <td>4.40%</td>
+                <td>3.00</td>
+                <td>1125</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr>
+                <td>Vanilla + train. ret.</td>
+                <td>full</td>
+                <td>6.96%</td>
+                <td>3.80</td>
+                <td>1026</td>
+                <td>20.0%</td>
+              </tr>
+              <tr>
+                <td>Vanilla</td>
+                <td>4,096-NN</td>
+                <td>4.18%</td>
+                <td>3.10</td>
+                <td>1100</td>
+                <td>50.0%</td>
+              </tr>
+              <tr>
+                <td>Vanilla + train. ret.</td>
+                <td>4,096-NN</td>
+                <td>4.24%</td>
+                <td>3.20</td>
+                <td>1088</td>
+                <td>50.0%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: TSA keeps coverage; QASSMax doesn't -->
+    <section id="analysis" class="space-y-5">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">6</span>
+        <span>TSA keeps coverage; QASSMax doesn't</span>
+      </h2>
+      <p class="text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        On a synthetic dataset with a planted informative cluster $R$ and noisy labels (where 1-nearest-neighbour is suboptimal and heads must aggregate across $R$), we measure how switching each mechanism on alters tail mass $M_T / M_R$ and coverage $\rho_R$ relative to the unmodified checkpoint (<span class="font-bold">&#9670;</span>). As Proposition 1 predicts, <strong class="font-semibold text-slate-900">23/24 QASSMax heads</strong> trade coverage for tail suppression. By contrast, <strong class="font-semibold text-slate-900">15/28 TSA heads</strong> cut tail mass while keeping or raising coverage; only 4 lose coverage through their own mask.
+      </p>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs font-bold text-slate-900 text-center mb-1.5">QASSMax</div>
+            <svg id="fig4QassSvg" viewBox="0 0 220 185" class="w-full h-auto bg-white rounded-lg border border-slate-300"></svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-900 text-center mb-1.5">TSA</div>
+            <svg id="fig4TsaSvg" viewBox="0 0 220 185" class="w-full h-auto bg-white rounded-lg border border-slate-300"></svg>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">Fig. 4</strong> Synthetic data with planted $R$: each marker is one retrieval head showing $\Delta\log_{10}(M_T/M_R)$ and $\Delta\log_{10}\rho_R$ relative to the mechanism off (<span class="font-bold">&#9670;</span>).
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 7: Sparse, deep, size-independent -->
+    <section class="space-y-5">
+      <h2 class="text-2xl sm:text-[26px] font-extrabold text-indigoPoster tracking-tight flex items-baseline gap-3">
+        <span class="text-amberPoster font-extrabold">7</span>
+        <span>Sparse, deep, size-independent</span>
+      </h2>
+      <p class="text-[15px] sm:text-base text-slate-800 leading-relaxed">
+        Inspecting TSA across all 12 ICL layers of TabICLv2 on TabArena shows that suppression is near-silent in early layers (0–3) and grows non-monotonically with depth, peaking in the final layer. Across every layer and table size ($&lt;10\text{k}$, $10\text{k}\text{–}100\text{k}$, and $\ge 100\text{k}$ rows), at most $\le 2\%$ of training rows are flagged as statistical outliers ($\mu + 3\sigma$), showing that TSA targets a sparse, depth-specific set of rows independent of context length.
+      </p>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs font-bold text-slate-900 text-center mb-1.5">Attention Mass on Suppressed Rows</div>
+            <svg id="fig5MassSvg" viewBox="0 0 220 185" class="w-full h-auto bg-white rounded-lg border border-slate-300"></svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-900 text-center mb-1.5">Train Rows Flagged as Outliers (%)</div>
+            <svg id="fig5OutlierSvg" viewBox="0 0 220 185" class="w-full h-auto bg-white rounded-lg border border-slate-300"></svg>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <strong class="text-slate-900">Fig. 5</strong> Per ICL layer on TabArena: fraction of attention mass assigned to suppressed rows (left) and percentage of training rows flagged as outliers (right), grouped by dataset size.
+        </p>
+      </div>
+    </section>
+
+    <!-- Royal Indigo Take-aways Card -->
+    <section class="rounded-2xl bg-indigoPoster text-white p-6 sm:p-8 space-y-4 shadow-sm">
+      <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Take-aways</h2>
+      <ul class="space-y-3 text-sm sm:text-base leading-relaxed text-white/95">
+        <li class="flex items-start gap-3">
+          <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-amberPoster-light shrink-0"></span>
+          <span>A key-dependent penalty separates weakly informative rows from the uninformative tail without sacrificing coverage; scalar temperature scaling cannot.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="mt-2.5 w-1.5 h-1.5 rounded-full bg-amberPoster-light shrink-0"></span>
+          <span>Computing suppression scores adds modest inference overhead ($+0.13\text{ s}$ per $1\text{k}$ predictions), while suppression-guided row pruning amortizes this cost on large tables.</span>
+        </li>
+      </ul>
+      <div class="pt-3 border-t border-white/15 text-xs text-white/75">
+        References: Leviathan et al. 2025 &middot; Nakanishi 2025 &middot; Qu et al. 2026 (TabICLv2) &middot; Ma et al. 2026 (TabDPT) &middot; Erickson et al. 2025 (TabArena)
+      </div>
+    </section>
+
+    <!-- BibTeX Section -->
+    <section id="bibtex" class="rounded-2xl bg-lavenderPoster-soft border border-lavenderPoster-border p-6 sm:p-7 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-extrabold text-indigoPoster tracking-tight">BibTeX</h2>
+        <button
+          type="button"
+          onclick="copyBibtex()"
+          class="px-3.5 py-1.5 rounded-lg bg-indigoPoster hover:bg-indigoPoster-dark text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+        >
+          Copy BibTeX
+        </button>
+      </div>
+      <pre id="bibtexCode" class="bg-white border border-slate-200 rounded-xl p-4 text-xs sm:text-[13px] font-mono text-slate-800 overflow-x-auto leading-relaxed">@article{pemmasani2026tabular,
+  title   = {Tabular Selective Attention},
+  author  = {Pemmasani Prabakaran, Rohith Saai and De Dios Allegue, Daniel and Shaheen, Nour and Holzm{\"u}ller, David and Hulsebos, Madelon},
+  journal = {arXiv preprint arXiv:2612.02222},
+  year    = {2026}
+}</pre>
+      <div id="copyNotice" class="text-xs font-semibold text-indigoPoster h-4"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 py-6 text-xs text-slate-500">
+    <div class="max-w-3xl mx-auto px-5 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+      <span>
+        Tabular Selective Attention &middot;
+        <a href="https://arxiv.org/abs/2612.02222" target="_blank" rel="noopener noreferrer" class="text-indigoPoster font-medium hover:underline">arXiv:2612.02222</a> &middot;
+        <a href="https://github.com/daniallegue/TSA" target="_blank" rel="noopener noreferrer" class="text-indigoPoster font-medium hover:underline">github.com/daniallegue/TSA</a>
+      </span>
+      <span class="font-semibold text-slate-600">ELLIS UnConference 2026</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. Hero Fig. 1 Interactive Simulation
+    // =========================================================
+    const heroN = document.getElementById('heroN');
+    const heroTau = document.getElementById('heroTau');
+    const heroSigma = document.getElementById('heroSigma');
+
+    // Tr1 is uninformative tail representative; Tr2..Tr4 are informative rows R
+    const trLogits = [0.7, 3.4, 2.8, 2.3];
+
+    function computeHeroBars(n, invTau, sigma) {
+      const extraTailCount = Math.max(0, n - 4);
+      const scaled = [
+        trLogits[0] * invTau - sigma,
+        trLogits[1] * invTau,
+        trLogits[2] * invTau,
+        trLogits[3] * invTau
+      ];
+      const maxL = Math.max(...scaled);
+      const w = scaled.map(v => Math.exp(v - maxL));
+      const denom = w[0] * (1 + extraTailCount) + w[1] + w[2] + w[3];
+      const probs = w.map(val => val / denom);
+      const maxP = Math.max(...probs);
+      const heights = probs.map(p => Math.max(4, (p / maxP) * 92));
+      const rhoR = probs[3] / probs[1];
+      return { heights, rhoR };
+    }
+
+    function renderMiniBars(containerId, heights, highlightTsa) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = heights.map((h, idx) => {
+        const isSuppressedTail = highlightTsa && idx === 0;
+        const fill = isSuppressedTail ? '#FDE68A' : '#FBBF24';
+        const stroke = isSuppressedTail ? '#D97706' : '#B45309';
+        return `<div style="height:${h.toFixed(1)}%; background:${fill}; border:1.2px solid ${stroke};" class="w-4 rounded-t-[2px] transition-all duration-150"></div>`;
+      }).join('');
+    }
+
+    function updateHeroFig1() {
+      const n = parseInt(heroN.value, 10);
+      const invTau = parseFloat(heroTau.value);
+      const sigma = parseFloat(heroSigma.value);
+
+      document.getElementById('heroNVal').textContent = n;
+      document.getElementById('heroTauVal').textContent = `${invTau.toFixed(1)}×`;
+      document.getElementById('heroSigmaVal').textContent = sigma.toFixed(1);
+
+      const vanilla = computeHeroBars(n, 1.0, 0.0);
+      const temp = computeHeroBars(n, invTau, 0.0);
+      const tsa = computeHeroBars(n, 1.0, sigma);
+
+      renderMiniBars('heroBarsVanilla', vanilla.heights, false);
+      renderMiniBars('heroBarsTemp', temp.heights, false);
+      renderMiniBars('heroBarsTsa', tsa.heights, true);
+
+      document.getElementById('heroRhoV').textContent = vanilla.rhoR.toFixed(2);
+      document.getElementById('heroRhoT').textContent = temp.rhoR.toFixed(2);
+      document.getElementById('heroRhoS').textContent = tsa.rhoR.toFixed(2);
+    }
+
+    heroN.addEventListener('input', updateHeroFig1);
+    heroTau.addEventListener('input', updateHeroFig1);
+    heroSigma.addEventListener('input', updateHeroFig1);
+    updateHeroFig1();
+
+    // =========================================================
+    // 2. Fig. 4 Scatter Plots (QASSMax vs. TSA Retrieval Heads)
+    // =========================================================
+    function drawFig4() {
+      const ox = 155, oy = 68;
+
+      function renderScatter(svgId, points, color, shape, label) {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        let html = `
+          <rect x="28" y="10" width="${ox - 28}" height="${oy - 10}" fill="#A7F3D0" opacity="0.65" />
+          <rect x="${ox}" y="${oy}" width="${210 - ox}" height="${155 - oy}" fill="#FECDD3" opacity="0.65" />
+          <line x1="28" y1="34" x2="210" y2="34" stroke="#E2E8F0" stroke-width="0.7" />
+          <line x1="28" y1="98" x2="210" y2="98" stroke="#E2E8F0" stroke-width="0.7" />
+          <line x1="28" y1="126" x2="210" y2="126" stroke="#E2E8F0" stroke-width="0.7" />
+          <line x1="65" y1="10" x2="65" y2="155" stroke="#E2E8F0" stroke-width="0.7" />
+          <line x1="110" y1="10" x2="110" y2="155" stroke="#E2E8F0" stroke-width="0.7" />
+          <line x1="28" y1="${oy}" x2="210" y2="${oy}" stroke="#059669" stroke-width="1.3" />
+          <line x1="${ox}" y1="10" x2="${ox}" y2="155" stroke="#475569" stroke-width="1" stroke-dasharray="3 2" />
+          <text x="33" y="54" font-size="7.2" font-weight="600" fill="#064E3B">Less Tail,</text>
+          <text x="33" y="63" font-size="7.2" font-weight="600" fill="#064E3B">&ge; Coverage</text>
+          <text x="33" y="78" font-size="7.2" fill="#334155">Less Tail,</text>
+          <text x="33" y="87" font-size="7.2" fill="#334155">Less Coverage</text>
+          <text x="24" y="16" font-size="6.8" fill="#475569" text-anchor="end">1</text>
+          <text x="24" y="36" font-size="6.8" fill="#475569" text-anchor="end">0.1</text>
+          <text x="24" y="${oy + 2}" font-size="6.8" fill="#475569" text-anchor="end">0</text>
+          <text x="24" y="100" font-size="6.8" fill="#475569" text-anchor="end">-0.01</text>
+          <text x="24" y="128" font-size="6.8" fill="#475569" text-anchor="end">-0.1</text>
+          <text x="24" y="152" font-size="6.8" fill="#475569" text-anchor="end">-10</text>
+          <text x="34" y="165" font-size="6.8" fill="#475569">-10</text>
+          <text x="65" y="165" font-size="6.8" fill="#475569">-1</text>
+          <text x="${ox}" y="165" font-size="6.8" fill="#475569" text-anchor="middle">0</text>
+          <text x="204" y="165" font-size="6.8" fill="#475569">1</text>
+          <text x="118" y="178" font-size="7.5" font-weight="600" fill="#1E293B" text-anchor="middle">&Delta;log₁₀ M_T/M_R (&larr; Less Tail)</text>
+        `;
+
+        points.forEach(([px, py]) => {
+          if (shape === 'square') {
+            html += `<rect x="${px - 2.3}" y="${py - 2.3}" width="4.6" height="4.6" fill="${color}" stroke="#FFFFFF" stroke-width="0.6" />`;
+          } else {
+            html += `<circle cx="${px}" cy="${py}" r="2.7" fill="${color}" stroke="#FFFFFF" stroke-width="0.6" />`;
+          }
+        });
+
+        html += `<polygon points="${ox},${oy - 3.8} ${ox + 3.8},${oy} ${ox},${oy + 3.8} ${ox - 3.8},${oy}" fill="#1E293B" stroke="#FFFFFF" stroke-width="0.7" />`;
+        html += `
+          <rect x="132" y="124" width="73" height="26" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.7" />
+          <polygon points="140,130 143,133 140,136 137,133" fill="#1E293B" />
+          <text x="147" y="135.5" font-size="6.5" fill="#1E293B">Mechanism Off</text>
+          <circle cx="140" cy="143" r="2.4" fill="${color}" />
+          <text x="147" y="145.5" font-size="6.5" fill="#1E293B">${label}</text>
+        `;
+        svg.innerHTML = html;
+      }
+
+      const qassPts = [
+        [36, 144], [44, 147], [48, 138], [50, 146], [52, 134], [54, 141],
+        [56, 135], [58, 139], [60, 133], [63, 138], [64, 131], [116, 75], [192, 26]
+      ];
+      const tsaPts = [
+        [72, 34], [83, 64], [86, 118], [96, 65], [97, 96], [104, 62],
+        [107, 68], [113, 76], [114, 83], [116, 62], [131, 68], [142, 46],
+        [144, 46], [147, 74], [149, 68], [161, 70], [167, 56], [169, 121],
+        [185, 120], [198, 117], [202, 102]
+      ];
+
+      renderScatter('fig4QassSvg', qassPts, '#B45309', 'square', 'QASSMax');
+      renderScatter('fig4TsaSvg', tsaPts, '#6D28D9', 'circle', 'TSA');
+    }
+    drawFig4();
+
+    // =========================================================
+    // 3. Fig. 5 Layer-Wise Behavior (Layers 0..11)
+    // =========================================================
+    function drawFig5() {
+      const layers = [0,1,2,3,4,5,6,7,8,9,10,11];
+      const xMap = l => 28 + (l / 11) * 180;
+
+      const massSmall = [0, 0, 0, 0, 0.04, 0.09, 0.19, 0.04, 0.31, 0.11, 0.15, 0.44];
+      const massMed   = [0, 0, 0, 0, 0.05, 0.06, 0.20, 0.06, 0.33, 0.13, 0.13, 0.55];
+      const massLarge = [0, 0, 0, 0, 0.04, 0.05, 0.19, 0.05, 0.35, 0.14, 0.17, 0.50];
+      const yMass = v => 152 - (v / 0.62) * 136;
+
+      function polyline(vals, yFn, color) {
+        const pts = vals.map((v, i) => `${xMap(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(' ');
+        const dots = vals.map((v, i) => `<circle cx="${xMap(i).toFixed(1)}" cy="${yFn(v).toFixed(1)}" r="2" fill="${color}" stroke="#FFF" stroke-width="0.5" />`).join('');
+        return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" />${dots}`;
+      }
+
+      const massSvg = document.getElementById('fig5MassSvg');
+      if (massSvg) {
+        massSvg.innerHTML = `
+          <rect x="28" y="14" width="54" height="138" fill="#E2E8F0" opacity="0.75" />
+          <text x="55" y="74" font-size="6.8" fill="#475569" text-anchor="middle">Unsuppressed</text>
+          <text x="55" y="83" font-size="6.8" fill="#475569" text-anchor="middle">Layers</text>
+          <line x1="28" y1="152" x2="210" y2="152" stroke="#334155" stroke-width="1" />
+          <line x1="28" y1="14" x2="28" y2="152" stroke="#334155" stroke-width="1" />
+          ${[0, 0.2, 0.4, 0.6].map(t => `<text x="24" y="${yMass(t)+2}" font-size="6.5" fill="#475569" text-anchor="end">${t.toFixed(1)}</text>`).join('')}
+          ${layers.filter(l => l % 2 === 0 || l === 11).map(l => `<text x="${xMap(l)}" y="163" font-size="6.5" fill="#475569" text-anchor="middle">${l}</text>`).join('')}
+          <text x="118" y="177" font-size="7.5" font-weight="600" fill="#1E293B" text-anchor="middle">Transformer Layer</text>
+          ${polyline(massSmall, yMass, '#1D4ED8')}
+          ${polyline(massMed, yMass, '#B45309')}
+          ${polyline(massLarge, yMass, '#6D28D9')}
+          <rect x="33" y="17" width="76" height="31" rx="3" fill="#FFF" stroke="#CBD5E1" stroke-width="0.6" />
+          <line x1="37" y1="24" x2="46" y2="24" stroke="#1D4ED8" stroke-width="1.4" /><text x="49" y="26.5" font-size="6" fill="#1E293B">&lt; 10k (n=22)</text>
+          <line x1="37" y1="33" x2="46" y2="33" stroke="#B45309" stroke-width="1.4" /><text x="49" y="35.5" font-size="6" fill="#1E293B">10k–100k (n=14)</text>
+          <line x1="37" y1="42" x2="46" y2="42" stroke="#6D28D9" stroke-width="1.4" /><text x="49" y="44.5" font-size="6" fill="#1E293B">&ge; 100k (n=2)</text>
+        `;
+      }
+
+      const outSmall = [1.08, 0.78, 1.11, 1.67, 1.36, 1.34, 0.27, 0.91, 0.22, 0.93, 0.56, 0.32];
+      const outMed   = [1.98, 0.54, 1.32, 0.87, 1.08, 1.35, 0.26, 0.48, 0.25, 0.43, 0.98, 0.24];
+      const outLarge = [0.59, 0.95, 1.79, 0.29, 0.94, 1.62, 0.20, 0.42, 0.33, 0.37, 0.94, 0.11];
+      const yOut = v => 152 - (v / 2.65) * 136;
+
+      const outSvg = document.getElementById('fig5OutlierSvg');
+      if (outSvg) {
+        outSvg.innerHTML = `
+          <line x1="28" y1="152" x2="210" y2="152" stroke="#334155" stroke-width="1" />
+          <line x1="28" y1="14" x2="28" y2="152" stroke="#334155" stroke-width="1" />
+          ${[0, 0.5, 1.0, 1.5, 2.0, 2.5].map(t => `<text x="24" y="${yOut(t)+2}" font-size="6.5" fill="#475569" text-anchor="end">${t.toFixed(1)}</text>`).join('')}
+          ${layers.filter(l => l % 2 === 0 || l === 11).map(l => `<text x="${xMap(l)}" y="163" font-size="6.5" fill="#475569" text-anchor="middle">${l}</text>`).join('')}
+          <text x="118" y="177" font-size="7.5" font-weight="600" fill="#1E293B" text-anchor="middle">Transformer Layer</text>
+          ${polyline(outSmall, yOut, '#1D4ED8')}
+          ${polyline(outMed, yOut, '#B45309')}
+          ${polyline(outLarge, yOut, '#6D28D9')}
+        `;
+      }
+    }
+    drawFig5();
+
+    // =========================================================
+    // 4. Fig. 6 Row Pruning Interactive Curves
+    // =========================================================
+    const fig6Data = {
+      large: {
+        speed: {
+          def:  [1.00, 0.96, 0.99, 1.01, 1.06],
+          nogt: [1.00, 0.96, 1.00, 1.01, 1.12],
+          nowm: [1.00, 0.92, 0.98, 0.97, 0.99],
+          comp: [1.00, 1.02, 1.21, 1.52, 1.91]
+        },
+        auc: {
+          def:  [0.0, -0.02, -0.06, -0.12, -0.21],
+          nogt: [0.0, -0.03, -0.08, -0.15, -0.28],
+          nowm: [0.0, -0.04, -0.09, -0.14, -0.22],
+          comp: [0.0, -0.15, -0.35, -0.95, -3.20]
+        }
+      },
+      medium: {
+        speed: {
+          def:  [1.00, 0.97, 1.00, 1.01, 1.05],
+          nogt: [1.00, 0.97, 1.00, 1.01, 1.09],
+          nowm: [1.00, 0.95, 1.02, 1.01, 1.06],
+          comp: [1.00, 1.01, 1.16, 1.30, 1.48]
+        },
+        auc: {
+          def:  [0.0, -0.05, -0.16, -0.38, -0.52],
+          nogt: [0.0, -0.06, -0.19, -0.42, -0.68],
+          nowm: [0.0, -0.05, -0.15, -0.35, -0.45],
+          comp: [0.0, -0.34, -1.12, -2.55, -6.15]
+        }
+      },
+      small: {
+        speed: {
+          def:  [1.00, 0.95, 0.95, 0.95, 0.95],
+          nogt: [1.00, 0.95, 0.95, 0.95, 0.95],
+          nowm: [1.00, 0.94, 0.95, 0.95, 0.95],
+          comp: [1.00, 0.96, 0.97, 1.00, 1.05]
+        },
+        auc: {
+          def:  [0.0, -0.04, -0.14, -0.32, -0.42],
+          nogt: [0.0, -0.05, -0.18, -0.36, -0.58],
+          nowm: [0.0, -0.04, -0.13, -0.28, -0.38],
+          comp: [0.0, -0.32, -1.15, -3.30, -8.00]
+        }
+      }
+    };
+
+    function setPruningSize(sizeKey) {
+      ['Large', 'Med', 'Small'].forEach(k => {
+        const btn = document.getElementById('btnSize' + k);
+        if (!btn) return;
+        const active = (k === 'Large' && sizeKey === 'large') || (k === 'Med' && sizeKey === 'medium') || (k === 'Small' && sizeKey === 'small');
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-md bg-indigoPoster text-white transition-colors'
+          : 'px-3 py-1.5 rounded-md text-slate-600 hover:text-indigoPoster transition-colors';
+      });
+
+      const dropPcts = [0, 10, 25, 50, 75];
+      const xPos = idx => 34 + (idx / 4) * 190;
+      const d = fig6Data[sizeKey];
+
+      const ySpd = v => 138 - ((v - 0.88) / 1.10) * 122;
+      const spdSvg = document.getElementById('fig6SpeedSvg');
+      if (spdSvg) {
+        const line = (arr, col) => {
+          const pts = arr.map((v, i) => `${xPos(i)},${ySpd(v).toFixed(1)}`).join(' ');
+          const dots = arr.map((v, i) => `<circle cx="${xPos(i)}" cy="${ySpd(v).toFixed(1)}" r="2.3" fill="${col}" />`).join('');
+          return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" />${dots}`;
+        };
+        spdSvg.innerHTML = `
+          <line x1="34" y1="${ySpd(1.0)}" x2="228" y2="${ySpd(1.0)}" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="2 2" />
+          <line x1="34" y1="138" x2="228" y2="138" stroke="#334155" stroke-width="1" />
+          <line x1="34" y1="12" x2="34" y2="138" stroke="#334155" stroke-width="1" />
+          ${[1.0, 1.2, 1.4, 1.6, 1.8].map(t => `<text x="30" y="${ySpd(t)+2}" font-size="6.8" fill="#475569" text-anchor="end">${t.toFixed(1)}</text>`).join('')}
+          ${dropPcts.map((p, i) => `<text x="${xPos(i)}" y="149" font-size="6.8" fill="#475569" text-anchor="middle">${p}</text>`).join('')}
+          <text x="131" y="160" font-size="7.2" font-weight="600" fill="#1E293B" text-anchor="middle">Rows dropped (%)</text>
+          ${line(d.speed.comp, '#7C3AED')}
+          ${line(d.speed.nogt, '#D97706')}
+          ${line(d.speed.nowm, '#059669')}
+          ${line(d.speed.def,  '#1C2790')}
+        `;
+      }
+
+      const yAuc = v => 138 - ((v + 8.6) / 9.0) * 122;
+      const aucSvg = document.getElementById('fig6AucSvg');
+      if (aucSvg) {
+        const line = (arr, col) => {
+          const pts = arr.map((v, i) => `${xPos(i)},${yAuc(v).toFixed(1)}`).join(' ');
+          const dots = arr.map((v, i) => `<circle cx="${xPos(i)}" cy="${yAuc(v).toFixed(1)}" r="2.3" fill="${col}" />`).join('');
+          return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" />${dots}`;
+        };
+        aucSvg.innerHTML = `
+          <line x1="34" y1="${yAuc(0)}" x2="228" y2="${yAuc(0)}" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="2 2" />
+          <line x1="34" y1="138" x2="228" y2="138" stroke="#334155" stroke-width="1" />
+          <line x1="34" y1="12" x2="34" y2="138" stroke="#334155" stroke-width="1" />
+          ${[0, -2, -4, -6, -8].map(t => `<text x="30" y="${yAuc(t)+2}" font-size="6.8" fill="#475569" text-anchor="end">${t}</text>`).join('')}
+          ${dropPcts.map((p, i) => `<text x="${xPos(i)}" y="149" font-size="6.8" fill="#475569" text-anchor="middle">${p}</text>`).join('')}
+          <text x="131" y="160" font-size="7.2" font-weight="600" fill="#1E293B" text-anchor="middle">Rows dropped (%)</text>
+          ${line(d.auc.comp, '#7C3AED')}
+          ${line(d.auc.nogt, '#D97706')}
+          ${line(d.auc.nowm, '#059669')}
+          ${line(d.auc.def,  '#1C2790')}
+        `;
+      }
+    }
+    setPruningSize('large');
+
+    // =========================================================
+    // 5. Copy BibTeX Helper
+    // =========================================================
+    function copyBibtex() {
+      const codeEl = document.getElementById('bibtexCode');
+      const noticeEl = document.getElementById('copyNotice');
+      if (!codeEl) return;
+      const text = codeEl.innerText;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (noticeEl) {
+          noticeEl.textContent = 'BibTeX copied to clipboard.';
+          setTimeout(() => { noticeEl.textContent = ''; }, 2000);
+        }
+      } catch (e) {
+        if (noticeEl) {
+          noticeEl.textContent = 'Please select and copy the BibTeX entry above.';
+        }
+      }
+    }
+  </script>
+</body>
+</html>
