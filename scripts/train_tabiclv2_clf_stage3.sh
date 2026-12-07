@@ -1,6 +1,6 @@
 #!/bin/bash
-# TabICLv2 pre-training -- REGRESSOR, Stage 3 (of 3). See train_v2_reg_stage1.sh for
-# the full recipe.
+# TabICLv2 + TSA (Tabular Selective Attention) pre-training -- CLASSIFIER, Stage 3 (of 3).
+# See train_tabiclv2_clf_stage1.sh for the full recipe and the TSA attention flags.
 #
 # Stage 3: 10K steps on datasets with 400-60,000 samples (log-uniform), 79-81% of
 # samples for training, max LR 2e-5, gradient clipping 1. Continues from the Stage 2
@@ -12,8 +12,8 @@
 # Adjust the placeholder paths and --nproc_per_node / --n_jobs for your hardware.
 
 NUM_GPUS=4                                   # the paper used 4 GPUs for pre-training
-CKPT_DIR=/path/to/checkpoints/tabiclv2-reg/stage3
-STAGE2_CKPT=/path/to/checkpoints/tabiclv2-reg/stage2/step-40000.ckpt
+CKPT_DIR=/path/to/checkpoints/tabiclv2-tsa-clf/stage3
+STAGE2_CKPT=/path/to/checkpoints/tabiclv2-tsa-clf/stage2/step-40000.ckpt
 
 # Load the Stage 2 weights only on the very first launch. On later launches (e.g.
 # restarts after a cluster time limit), CKPT_DIR already contains Stage 3
@@ -27,12 +27,12 @@ fi
 
 torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --wandb_log False \
-            --wandb_project TabICLv2 \
-            --wandb_name tabiclv2_reg_stage3 \
+            --wandb_project TabICLv2-TSA \
+            --wandb_name tabiclv2_tsa_clf_stage3 \
             --device cuda \
             --dtype float32 \
-            --np_seed 43 \
-            --torch_seed 43 \
+            --np_seed 42 \
+            --torch_seed 42 \
             --max_steps 10000 \
             --batch_size 64 \
             --micro_batch_size 1 \
@@ -47,14 +47,13 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --cosine_amplitude_decay 1 \
             --cosine_lr_end 1e-7 \
             --gradient_clipping 1.0 \
-            --regression_method quantile \
-            --num_quantiles 999 \
             --prior_type graph_scm \
             --prior_device cpu \
             --n_jobs 16 \
             --batch_size_per_gp 1 \
             --min_features 1 \
             --max_features 100 \
+            --max_classes 10 \
             --min_seq_len 400 \
             --max_seq_len 60000 \
             --log_seq_len True \
@@ -76,7 +75,7 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --col_feature_group same \
             --col_feature_group_size 3 \
             --col_target_aware True \
-            --col_ssmax True \
+            --col_ssmax False \
             --row_num_blocks 3 \
             --row_nhead 8 \
             --row_num_cls 4 \
@@ -85,12 +84,12 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --icl_num_blocks 12 \
             --icl_nhead 8 \
             --icl_ssmax True \
-            --ssmax_type qassmax-mlp-elementwise \
+            --ssmax_type selective-attention \
+            --icl_chunk_size 2048 \
             --ff_factor 2 \
             --norm_first True \
             --zero_init False \
             --use_flash_attn3 True \
-            --norm_type layernorm_nobias \
             --recompute False \
             --checkpoint_dir $CKPT_DIR \
             $RESUME_ARGS \

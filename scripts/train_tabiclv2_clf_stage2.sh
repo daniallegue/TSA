@@ -1,42 +1,40 @@
 #!/bin/bash
-# TabICLv2 pre-training -- CLASSIFIER, Stage 3 (of 3). See train_v2_clf_stage1.sh for
-# the full recipe.
+# TabICLv2 + TSA (Tabular Selective Attention) pre-training -- CLASSIFIER, Stage 2 (of 3).
+# See train_tabiclv2_clf_stage1.sh for the full recipe and the TSA attention flags.
 #
-# Stage 3: 10K steps on datasets with 400-60,000 samples (log-uniform), 79-81% of
-# samples for training, max LR 2e-5, gradient clipping 1. Continues from the Stage 2
-# checkpoint (weights only). Gradient checkpointing is off (--recompute False; the
-# reference run on H200s did not need it) -- set it to True if the largest datasets
-# do not fit in your GPU memory. FlashAttention-3 is enabled (--use_flash_attn3 True;
-# used when installed, runs attention in fp16).
+# Stage 2: 40K steps on datasets with 400-10,240 samples (log-uniform), 79-81% of
+# samples for training, max LR 1e-4, gradient clipping 10. Continues from the Stage 1
+# checkpoint (weights only). FlashAttention-3 is enabled (--use_flash_attn3 True; used
+# when installed, runs attention in fp16) for stages 2 & 3 only.
 #
 # Adjust the placeholder paths and --nproc_per_node / --n_jobs for your hardware.
 
 NUM_GPUS=4                                   # the paper used 4 GPUs for pre-training
-CKPT_DIR=/path/to/checkpoints/tabiclv2-clf/stage3
-STAGE2_CKPT=/path/to/checkpoints/tabiclv2-clf/stage2/step-40000.ckpt
+CKPT_DIR=/path/to/checkpoints/tabiclv2-tsa-clf/stage2
+STAGE1_CKPT=/path/to/checkpoints/tabiclv2-tsa-clf/stage1/step-500000.ckpt
 
-# Load the Stage 2 weights only on the very first launch. On later launches (e.g.
-# restarts after a cluster time limit), CKPT_DIR already contains Stage 3
+# Load the Stage 1 weights only on the very first launch. On later launches (e.g.
+# restarts after a cluster time limit), CKPT_DIR already contains Stage 2
 # checkpoints, and the trainer instead resumes from the latest one with full
 # optimizer/scheduler state (--checkpoint_path would override that, so it must
 # only be passed the first time).
-RESUME_ARGS="--checkpoint_path $STAGE2_CKPT --only_load_model True"
+RESUME_ARGS="--checkpoint_path $STAGE1_CKPT --only_load_model True"
 if ls "$CKPT_DIR"/step-*.ckpt >/dev/null 2>&1; then
     RESUME_ARGS=""
 fi
 
 torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --wandb_log False \
-            --wandb_project TabICLv2 \
-            --wandb_name tabiclv2_clf_stage3 \
+            --wandb_project TabICLv2-TSA \
+            --wandb_name tabiclv2_tsa_clf_stage2 \
             --device cuda \
             --dtype float32 \
             --np_seed 42 \
             --torch_seed 42 \
-            --max_steps 10000 \
+            --max_steps 40000 \
             --batch_size 64 \
             --micro_batch_size 1 \
-            --lr 2e-5 \
+            --lr 1e-4 \
             --muon True \
             --beta1 0.9 \
             --weight_decay 0.01 \
@@ -46,7 +44,7 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --cosine_num_cycles 1 \
             --cosine_amplitude_decay 1 \
             --cosine_lr_end 1e-7 \
-            --gradient_clipping 1.0 \
+            --gradient_clipping 10.0 \
             --prior_type graph_scm \
             --prior_device cpu \
             --n_jobs 16 \
@@ -55,7 +53,7 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --max_features 100 \
             --max_classes 10 \
             --min_seq_len 400 \
-            --max_seq_len 60000 \
+            --max_seq_len 10240 \
             --log_seq_len True \
             --min_train_size 0.79 \
             --max_train_size 0.81 \
@@ -75,7 +73,7 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --col_feature_group same \
             --col_feature_group_size 3 \
             --col_target_aware True \
-            --col_ssmax True \
+            --col_ssmax False \
             --row_num_blocks 3 \
             --row_nhead 8 \
             --row_num_cls 4 \
@@ -84,12 +82,12 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --icl_num_blocks 12 \
             --icl_nhead 8 \
             --icl_ssmax True \
-            --ssmax_type qassmax-mlp-elementwise \
+            --ssmax_type selective-attention \
+            --icl_chunk_size 2048 \
             --ff_factor 2 \
             --norm_first True \
             --zero_init False \
             --use_flash_attn3 True \
-            --recompute False \
             --checkpoint_dir $CKPT_DIR \
             $RESUME_ARGS \
             --save_temp_every 50 \

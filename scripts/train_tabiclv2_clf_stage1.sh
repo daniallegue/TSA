@@ -1,6 +1,11 @@
 #!/bin/bash
-# TabICLv2 pre-training -- CLASSIFIER, Stage 1 (of 3).
-# (The regressor is a separate checkpoint; see train_v2_reg_stage{1,2,3}.sh.)
+# TabICLv2 + TSA (Tabular Selective Attention) pre-training -- CLASSIFIER, Stage 1 (of 3).
+#
+# TSA replaces the QASSMax attention modulation of the TabICLv2 recipe in the ICL
+# predictor with a learned, key-dependent suppression bias on test-row queries:
+#   --icl_ssmax True --ssmax_type selective-attention --icl_chunk_size 2048
+# The column embedder uses plain attention (--col_ssmax False): it has no train/test
+# split, so TSA is not supported there. Everything else follows the TabICLv2 recipe.
 #
 # Recipe from "TabICLv2: A better, faster, scalable, and open tabular foundation
 # model" (https://arxiv.org/abs/2602.11139), §4.1 / Appendix B.1. Three-stage
@@ -22,12 +27,12 @@
 # Adjust the placeholder paths and --nproc_per_node / --n_jobs for your hardware.
 
 NUM_GPUS=4                                   # the paper used 4 GPUs for pre-training
-CKPT_DIR=/path/to/checkpoints/tabiclv2-clf/stage1
+CKPT_DIR=/path/to/checkpoints/tabiclv2-tsa-clf/stage1
 
 torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --wandb_log False \
-            --wandb_project TabICLv2 \
-            --wandb_name tabiclv2_clf_stage1 \
+            --wandb_project TabICLv2-TSA \
+            --wandb_name tabiclv2_tsa_clf_stage1 \
             --device cuda \
             --dtype float32 \
             --np_seed 42 \
@@ -72,7 +77,7 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --col_feature_group same \
             --col_feature_group_size 3 \
             --col_target_aware True \
-            --col_ssmax True \
+            --col_ssmax False \
             --row_num_blocks 3 \
             --row_nhead 8 \
             --row_num_cls 4 \
@@ -81,7 +86,8 @@ torchrun --standalone --nproc_per_node=$NUM_GPUS -m tabicl.train \
             --icl_num_blocks 12 \
             --icl_nhead 8 \
             --icl_ssmax True \
-            --ssmax_type qassmax-mlp-elementwise \
+            --ssmax_type selective-attention \
+            --icl_chunk_size 2048 \
             --ff_factor 2 \
             --norm_first True \
             --zero_init False \
