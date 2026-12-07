@@ -25,7 +25,6 @@ release = ''
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    "sphinx_gallery.gen_gallery",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
@@ -40,12 +39,6 @@ try:
 except ImportError:
     print("ERROR: sphinxext.opengraph import failed")
 
-
-sphinx_gallery_conf = {
-    "examples_dirs": ["../tutorials"],
-    "gallery_dirs": ["tutorials"],
-    "filename_pattern": r"\.py$",
-}
 
 # autodoc settings
 autodoc_default_options = {

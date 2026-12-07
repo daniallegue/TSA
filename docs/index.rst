@@ -31,7 +31,6 @@
    :maxdepth: 2
    :hidden:
 
-   tutorials/index
    api
 
 
@@ -138,15 +137,6 @@ For **time-series forecasting**, install the extra dependencies and use
 
 Explore the docs
 ----------------
-
-:doc:`Tutorials <tutorials/index>` provides runnable examples on a
-laptop. Learn by task:
-
-- :doc:`Classification tutorial <tutorials/classification_2D_proba>`,
-  with probability estimates.
-- :doc:`Regression tutorial <tutorials/regression_heteroscedastic_1D>`,
-  with quantile estimates.
-- :doc:`Time-series forecasting tutorial <tutorials/time_series_forecasting>`.
 
 See the :doc:`API reference <api>` for estimator and parameter details.
 

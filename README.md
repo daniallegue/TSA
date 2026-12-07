@@ -112,7 +112,7 @@ Row dropping only takes effect without the KV cache (`kv_cache=False`, the defau
 
 ### Pre-training
 
-TSA is selected through the ICL attention-modulation flags. Start from the TabICLv2 curriculum scripts in [scripts/](scripts/) (`train_v2_clf_stage{1,2,3}.sh`) and replace the attention flags with:
+TSA is selected through the ICL attention-modulation flags. The three-stage TabICLv2 curriculum with TSA is in [scripts/](scripts/) (`train_tabiclv2_clf_stage{1,2,3}.sh`). It sets these attention flags:
 
 ```bash
 --col_ssmax False \
