@@ -34,40 +34,15 @@ dependencies = [
     "psutil",  # used for memory calculation at inference
     "tqdm>=4.64.0",
     "huggingface-hub",
+    "xgboost",  # used in the TabICLv1 prior (tabicl.prior)
+    "transformers",  # LR schedules for pre-training and fine-tuning (tabicl.train, tabicl._finetune)
 ]
 
 [project.optional-dependencies]
-doc = [
-  "sphinx",
-  "sphinx-copybutton",
-  "matplotlib>=3.10.3",
-  "pydata-sphinx-theme",
-  "sphinxext-opengraph",
-  "skrub",
-  "pandas",
-  "shap>=0.42",
-  "shapiq>=1.0",
-  "numba",  # Add it here to facilitate the life of the installer
-]
-forecast = [                                                                                                                                                                                                        
-    "pandas>=2.1.2",
-    "gluonts>=0.16.0",  # calendar features
-    "statsmodels>=0.14.5",  # seasonal detection
-    "matplotlib>=3.10.3",  # plotting
-]
-shap = [
-    "shap>=0.42",
-    "shapiq>=1.0",
-    "matplotlib>=3.10.3",
-    "numba",  # Add it here to facilitate the life of the installer
-]
 pretrain = [
-    "transformers",  # only used in optim for schedules
-    "xgboost",  # used in the TabICLv1 prior
     "wandb",  # logging in pre-training
 ]
 finetune = [
-    "transformers",  # get_scheduler reuses the pretraining cosine-warmup schedules
     "wandb",  # optional, only engaged when wandb_kwargs is passed
 ]
 test = [
@@ -75,7 +50,7 @@ test = [
     "pytest",
 ]
 all = [
-    "tabicl[doc,forecast,shap,pretrain,finetune,test]",
+    "tabicl[pretrain,finetune,test]",
 ]
 
 [build-system]
@@ -86,7 +61,7 @@ build-backend = "hatchling.build"
 path = "src/tabicl/__about__.py"
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/tabicl", "figures", "LICENSE", "README.md"]
+only-include = ["src/tabicl", "LICENSE", "README.md"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tabicl"]
@@ -125,15 +100,3 @@ exclude_lines = [
     "if TYPE_CHECKING:",
 ]
 
-[tool.uv]
-# gluonts pins an old numpy version which is not available for Python 3.14. The
-# following override is a temporary workaround to avoid having uv build numpy
-# from source on Python 3.14 and later.
-# The <2.5 cap exists because overrides REPLACE every numpy requirement,
-# including numba's own "numpy<2.5" — without it, uv installs numpy 2.5+,
-# which numba (<=0.66) rejects at import time, breaking tabicl.shap and the
-# docs build. Relax when numba supports newer numpy.
-override-dependencies = [
-    "numpy>=2.4; python_version >= '3.14'",
-    "numpy<2.5; python_version < '3.14'",
-]

@@ -1,4 +1,3 @@
-"""Private. Access estimators via ``from tabicl import TabICLClassifier, TabICLRegressor``."""
+"""Private. Access the estimator via ``from tabicl import TabICLClassifier``."""
 
 from .classifier import TabICLClassifier
-from .regressor import TabICLRegressor

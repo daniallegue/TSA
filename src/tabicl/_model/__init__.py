@@ -1,7 +1,6 @@
 """Private. Users should not import from this subpackage.
 
-``TabICL`` is wrapped by :class:`tabicl.TabICLClassifier`,
-:class:`tabicl.TabICLRegressor`, and :class:`tabicl.TabICLForecaster`.
+``TabICL`` is wrapped by :class:`tabicl.TabICLClassifier`.
 ``InferenceConfig`` is re-exported at :class:`tabicl.InferenceConfig`.
 """
 

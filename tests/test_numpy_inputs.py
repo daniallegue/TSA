@@ -2,14 +2,13 @@ import numpy as np
 import pytest
 from sklearn.base import clone, is_classifier
 
-from src.tabicl import TabICLClassifier, TabICLRegressor
+from src.tabicl import TabICLClassifier
 
 
 @pytest.mark.parametrize(
     "estimator",
     [
         TabICLClassifier(random_state=0),
-        TabICLRegressor(random_state=0),
     ],
 )
 def test_tabicl_supports_nans(estimator):
@@ -73,7 +72,6 @@ def test_tabicl_supports_nans(estimator):
     "estimator",
     [
         TabICLClassifier(random_state=0),
-        TabICLRegressor(random_state=0),
     ],
 )
 def test_tabicl_supports_bool_object_and_string_inputs(estimator, X):

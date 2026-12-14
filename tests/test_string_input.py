@@ -3,9 +3,9 @@ import pandas as pd
 import pytest
 from sklearn.base import is_classifier, is_regressor
 
-from tabicl import TabICLClassifier, TabICLRegressor
+from tabicl import TabICLClassifier
 
-@pytest.mark.parametrize("Estimator", [TabICLClassifier, TabICLRegressor])
+@pytest.mark.parametrize("Estimator", [TabICLClassifier])
 def test_handles_string_dataframe_without_crashing(Estimator):
     """Estimator should not crash with string-valued columns in a DataFrame."""
 
@@ -44,7 +44,7 @@ def test_handles_string_dataframe_without_crashing(Estimator):
     assert len(preds) == n
 
 
-@pytest.mark.parametrize("Estimator", [TabICLClassifier, TabICLRegressor])
+@pytest.mark.parametrize("Estimator", [TabICLClassifier])
 def test_string_numpy_object_array_raises(Estimator):
     """String-valued NumPy object arrays cannot be reliably typed column-wise,
     so the estimator should raise an informative error pointing users to DataFrames."""

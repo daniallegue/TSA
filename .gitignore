@@ -145,3 +145,6 @@ papers/
 CLAUDE.md
 ckpts/
 src_private/
+
+# Local model checkpoints
+checkpoint/

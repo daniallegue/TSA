@@ -23,8 +23,7 @@ class TabICL(nn.Module):
 
     This class is the underlying raw PyTorch module for TabICL. It is not
     intended to be used directly. Instead, use the classes from the top-level
-    `tabicl` package such as :class:`tabicl.TabICLClassifier` or
-    :class:`tabicl.TabICLRegressor` that wrap this class to include the
+    `tabicl` package such as :class:`tabicl.TabICLClassifier` that wraps this class to include the
     necessary preprocessing of input features and postprocessing of
     predictions.
 
@@ -305,6 +304,11 @@ class TabICL(nn.Module):
         # KV cache for efficient inference
         self._cache: Optional[TabICLCache] = None
 
+    # Constructor options that older checkpoints still store but that no longer exist.
+    # Their behaviour is now fixed: the selective-attention bias is always -relu(...)
+    # (``icl_negate=True``) with the ``min`` accumulator.
+    _REMOVED_CONFIG_KEYS = frozenset({"icl_accumulator", "icl_negate"})
+
     @classmethod
     def from_config(cls, config: dict, icl_chunk_size: Optional[int] = None) -> "TabICL":
         """Build a model from a checkpoint config, ignoring keys of removed options.
@@ -321,7 +325,7 @@ class TabICL(nn.Module):
         TabICL
             The untrained model.
         """
-        config = {k: v for k, v in config.items()}
+        config = {k: v for k, v in config.items() if k not in cls._REMOVED_CONFIG_KEYS}
         if icl_chunk_size is not None:
             config["icl_chunk_size"] = icl_chunk_size
         return cls(**config)

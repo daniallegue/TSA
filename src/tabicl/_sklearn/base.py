@@ -40,8 +40,7 @@ def _check_version_compatibility(metadata: dict) -> None:
 class TabICLBaseEstimator(BaseEstimator):
     """Base class for TabICL scikit-learn estimators.
 
-    Provides shared functionality for both :class:`TabICLClassifier` and
-    :class:`TabICLRegressor`:
+    Provides shared functionality for :class:`TabICLClassifier`:
 
     - Device resolution and inference configuration
     - Model persistence (pickle serialization/deserialization)
@@ -49,7 +48,7 @@ class TabICLBaseEstimator(BaseEstimator):
       and training data
 
     This class should not be instantiated directly. Use
-    :class:`TabICLClassifier` or :class:`TabICLRegressor` instead.
+    :class:`TabICLClassifier` instead.
     """
 
     def _more_tags(self):
